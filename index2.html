@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Trabalhista Completa</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 16px;
+    }
+
+    h1,
+    h2 {
+      text-align: center;
+      color: #38bdf8;
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, .4)
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px
+    }
+
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background: #38bdf8;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #020617
+    }
+
+    .resultado {
+      margin-top: 14px;
+      padding: 12px;
+      background: #020617;
+      border-radius: 10px;
+      font-size: 15px
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      opacity: .7;
+      margin-top: 20px
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>📊 Calculadora Trabalhista Completa</h1>
+
+  <div class="card">
+    <h2>🛑 Rescisão de Contrato</h2>
+    <label>Salário mensal (R$)</label>
+    <input type="number" id="salario" />
+
+    <label>Meses trabalhados no ano</label>
+    <input type="number" id="meses" />
+
+    <label>Anos trabalhados na empresa</label>
+    <input type="number" id="anos" />
+
+    <label>Tipo de rescisão</label>
+    <select id="tipo">
+      <option value="sem">Sem justa causa</option>
+      <option value="pedido">Pedido de demissão</option>
+    </select>
+
+    <button onclick="calcularRescisao()">Calcular Rescisão</button>
+    <div id="rescisao" class="resultado"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏖️ Férias</h2>
+    <label>Salário mensal (R$)</label>
+    <input type="number" id="salFerias" />
+
+    <label>Férias vencidas?</label>
+    <select id="vencidas">
+      <option value="nao">Não</option>
+      <option value="sim">Sim</option>
+    </select>
+
+    <button onclick="calcularFerias()">Calcular Férias</button>
+    <div id="ferias" class="resultado"></div>
+  </div>
+
+  <div class="card">
+    <h2>🎄 13º Salário</h2>
+    <label>Salário mensal (R$)</label>
+    <input type="number" id="sal13" />
+
+    <label>Meses trabalhados no ano</label>
+    <input type="number" id="meses13" />
+
+    <button onclick="calcular13()">Calcular 13º</button>
+    <div id="decimo" class="resultado"></div>
+  </div>
+
+  <div class="footer">Sistema para uso pessoal • CLT • Publicável no GitHub Pages</div>
+
+  <script>
+    function calcularRescisao() {
+      const salario = Number(document.getElementById('salario').value);
+      const meses = Number(document.getElementById('meses').value);
+      const anos = Number(document.getElementById('anos').value);
+      const tipo = document.getElementById('tipo').value;
+
+      if (!salario || !meses) {
+        document.getElementById('rescisao').innerHTML = 'Preencha salário e meses trabalhados corretamente.';
+        return;
+      }
+
+      const saldoSalario = salario; // mês completo
+      const decimo = (salario / 12) * meses;
+      const ferias = (salario / 12) * meses;
+      const umTerco = ferias / 3;
+      const avisoPrevio = tipo === 'sem' ? salario + (anos * 3 * salario / 30) : 0;
+      const fgts = salario * 0.08 * (anos * 12 + meses);
+      const multaFGTS = tipo === 'sem' ? fgts * 0.4 : 0;
+
+      const total = saldoSalario + decimo + ferias + umTerco + avisoPrevio + multaFGTS;
+
+      document.getElementById('rescisao').innerHTML = `
+    Saldo de salário: R$ ${saldoSalario.toFixed(2)}<br>
+    13º proporcional: R$ ${decimo.toFixed(2)}<br>
+    Férias proporcionais: R$ ${ferias.toFixed(2)}<br>
+    1/3 constitucional: R$ ${umTerco.toFixed(2)}<br>
+    Aviso prévio indenizado: R$ ${avisoPrevio.toFixed(2)}<br>
+    FGTS estimado: R$ ${fgts.toFixed(2)}<br>
+    Multa FGTS (40%): R$ ${multaFGTS.toFixed(2)}<br><br>
+    <strong>Total estimado da rescisão: R$ ${total.toFixed(2)}</strong>
+  `;
+    }
+
+    function calcularFerias() {
+      const salario = Number(document.getElementById('salFerias').value);
+      const vencidas = document.getElementById('vencidas').value;
+      let ferias = salario;
+      let umTerco = salario / 3;
+
+      if (vencidas === 'sim') {
+        ferias *= 2;
+        umTerco *= 2;
+      }
+
+      const total = ferias + umTerco;
+
+      document.getElementById('ferias').innerHTML = `
+    Férias: R$ ${ferias.toFixed(2)}<br>
+    1/3 constitucional: R$ ${umTerco.toFixed(2)}<br><br>
+    <strong>Total: R$ ${total.toFixed(2)}</strong>
+  `;
+    }
+
+    function calcular13() {
+      const salario = Number(document.getElementById('sal13').value);
+      const meses = Number(document.getElementById('meses13').value);
+
+      if (!salario || !meses) {
+        document.getElementById('decimo').innerHTML = 'Preencha salário e meses corretamente.';
+        return;
+      }
+
+      const bruto = (salario / 12) * meses;
+      const inss = bruto * 0.09;
+      const liquido = bruto - inss;
+
+      document.getElementById('decimo').innerHTML = `
+    13º bruto: R$ ${bruto.toFixed(2)}<br>
+    INSS estimado: R$ ${inss.toFixed(2)}<br><br>
+    <strong>Valor líquido: R$ ${liquido.toFixed(2)}</strong>
+  `;
+    }
+  </script>
+</body>
+
+</html>
